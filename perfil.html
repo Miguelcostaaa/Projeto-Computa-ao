@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - Sistema Ginásio</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .perfil-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .perfil-dados {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .campo-dados {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .campo-dados label {
+            display: block;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .campo-dados input,
+        .campo-dados select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .campo-dados input:disabled {
+            background: #f3f4f6;
+            cursor: not-allowed;
+        }
+
+        .btn-editar {
+            background: #2563eb;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .btn-editar:hover {
+            background: #1d4ed8;
+        }
+
+        .botoes-acao {
+            display: none;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-salvar {
+            background: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .btn-salvar:hover {
+            background: #059669;
+        }
+
+        .btn-cancelar {
+            background: #6b7280;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .btn-cancelar:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>👤 Meu Perfil</h2>
+        <div class="user-info">
+            <button onclick="voltarAulas()" class="btn-small" style="width: auto; padding: 0.5rem 1rem; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer;">← Voltar</button>
+            <button onclick="logout()" class="btn-small" style="width: auto; padding: 0.5rem 1rem; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer; margin-left: 0.5rem;">Sair</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="perfil-container">
+            <h3>📋 Informações Pessoais</h3>
+            
+            <!-- Foto de Perfil -->
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <img id="fotoPerfil" src="" alt="Foto de perfil" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #2563eb; background: #f0f4ff;">
+                <div id="inputFotoContainer" style="display: none; margin-top: 1rem;">
+                    <input type="file" id="inputFoto" accept="image/*" style="padding: 0.5rem;">
+                </div>
+            </div>
+
+            <!-- Documento de Identificação -->
+            <div style="background: #f0f4ff; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; text-align: center;">
+                <h4 style="margin-top: 0; color: #2563eb;">📄 Documento de Identificação</h4>
+                <div id="documentoContainer">
+                    <p style="color: #6b7280;">Carregando...</p>
+                </div>
+            </div>
+
+            <form id="formPerfil">
+                <div class="perfil-dados">
+                    <div class="campo-dados">
+                        <label>Nome Completo</label>
+                        <input type="text" id="inputNome" disabled>
+                    </div>
+                    <div class="campo-dados">
+                        <label>Email</label>
+                        <input type="email" id="inputEmail" disabled>
+                    </div>
+                    <div class="campo-dados">
+                        <label>Telefone</label>
+                        <input type="tel" id="inputTelefone" disabled>
+                    </div>
+                    <div class="campo-dados">
+                        <label>Data de Nascimento</label>
+                        <input type="date" id="inputDataNascimento" disabled>
+                    </div>
+                    <div class="campo-dados">
+                        <label>Género</label>
+                        <select id="inputGenero" disabled>
+                            <option value="">Selecione...</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Feminino">Feminino</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-editar" id="btnEditar" onclick="editarPerfil()">✏️ Editar Dados</button>
+
+                <div class="botoes-acao" id="botoesAcao">
+                    <button type="button" class="btn-salvar" onclick="salvarPerfil()">✓ Salvar</button>
+                    <button type="button" class="btn-cancelar" onclick="cancelarEdicao()">✕ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let editMode = false;
+
+        window.addEventListener('load', () => {
+            const storedUser = localStorage.getItem('user');
+            
+            if (!storedUser) {
+                alert('⚠️ Precisa estar autenticado');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = JSON.parse(storedUser);
+            carregarPerfil();
+        });
+
+        function carregarPerfil() {
+            document.getElementById('inputNome').value = currentUser.nome || '';
+            document.getElementById('inputEmail').value = currentUser.email || '';
+            document.getElementById('inputTelefone').value = currentUser.telefone || '';
+            document.getElementById('inputDataNascimento').value = currentUser.data_nascimento || '';
+            document.getElementById('inputGenero').value = currentUser.genero || '';
+
+            // Carregar foto
+            if (currentUser.fotografia) {
+                document.getElementById('fotoPerfil').src = `http://localhost:3000/uploads/${currentUser.fotografia}`;
+            } else {
+                document.getElementById('fotoPerfil').src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="50" fill="%23e5e7eb"/%3E%3Ccircle cx="50" cy="35" r="15" fill="%236b7280"/%3E%3Cellipse cx="50" cy="70" rx="25" ry="20" fill="%236b7280"/%3E%3C/svg%3E';
+            }
+
+            // Carregar documento
+            if (currentUser.documento) {
+                const docUrl = `http://localhost:3000/uploads/${currentUser.documento}`;
+                const fileExt = currentUser.documento.split('.').pop().toLowerCase();
+                
+                let documentoHTML = '';
+                if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExt)) {
+                    documentoHTML = `<img src="${docUrl}" alt="Documento" style="max-width: 100%; height: auto; max-height: 300px; border-radius: 8px;">`;
+                } else if (fileExt === 'pdf') {
+                    documentoHTML = `<iframe src="${docUrl}" style="width: 100%; height: 400px; border-radius: 8px;"></iframe>`;
+                } else {
+                    documentoHTML = `<a href="${docUrl}" target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 600;">📥 Descarregar Documento</a>`;
+                }
+                document.getElementById('documentoContainer').innerHTML = documentoHTML;
+            } else {
+                document.getElementById('documentoContainer').innerHTML = '<p style="color: #6b7280;">Nenhum documento enviado</p>';
+            }
+        }
+
+        function editarPerfil() {
+            editMode = true;
+            document.getElementById('inputNome').disabled = false;
+            document.getElementById('inputEmail').disabled = false;
+            document.getElementById('inputTelefone').disabled = false;
+            document.getElementById('inputDataNascimento').disabled = false;
+            document.getElementById('inputGenero').disabled = false;
+            document.getElementById('inputFotoContainer').style.display = 'block';
+            document.getElementById('btnEditar').style.display = 'none';
+            document.getElementById('botoesAcao').style.display = 'flex';
+        }
+
+        function cancelarEdicao() {
+            editMode = false;
+            carregarPerfil();
+            document.getElementById('inputNome').disabled = true;
+            document.getElementById('inputEmail').disabled = true;
+            document.getElementById('inputTelefone').disabled = true;
+            document.getElementById('inputDataNascimento').disabled = true;
+            document.getElementById('inputGenero').disabled = true;
+            document.getElementById('inputFotoContainer').style.display = 'none';
+            document.getElementById('inputFoto').value = '';
+            document.getElementById('btnEditar').style.display = 'block';
+            document.getElementById('botoesAcao').style.display = 'none';
+        }
+
+        async function salvarPerfil() {
+            try {
+                const formData = new FormData();
+                formData.append('nome', document.getElementById('inputNome').value);
+                formData.append('email', document.getElementById('inputEmail').value);
+                formData.append('telefone', document.getElementById('inputTelefone').value);
+                formData.append('data_nascimento', document.getElementById('inputDataNascimento').value);
+                formData.append('genero', document.getElementById('inputGenero').value);
+
+                // Adicionar foto se foi selecionada
+                const fotoInput = document.getElementById('inputFoto');
+                if (fotoInput.files.length > 0) {
+                    formData.append('fotografia', fotoInput.files[0]);
+                }
+
+                const response = await fetch(`http://localhost:3000/api/utilizadores/${currentUser.id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser.nome = document.getElementById('inputNome').value;
+                    currentUser.email = document.getElementById('inputEmail').value;
+                    currentUser.telefone = document.getElementById('inputTelefone').value;
+                    currentUser.data_nascimento = document.getElementById('inputDataNascimento').value;
+                    currentUser.genero = document.getElementById('inputGenero').value;
+                    
+                    if (data.fotografia) {
+                        currentUser.fotografia = data.fotografia;
+                    }
+                    
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+
+                    alert('✅ Perfil atualizado!');
+                    cancelarEdicao();
+                    carregarPerfil();
+                } else {
+                    alert('❌ Erro ao atualizar: ' + (data.message || 'Tenta novamente'));
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('❌ Erro ao atualizar perfil');
+            }
+        }
+
+        function voltarAulas() {
+            window.location.href = 'aulas.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

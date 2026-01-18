@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema Ginásio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Login</a>
+        <a href="register.html">Registo</a>
+        <a href="aulas.html">Aulas</a>
+    </nav>
+
+    <div class="container">
+        <h1>🏋️ Login Ginásio</h1>
+        <p class="subtitle">Bem-vindo de volta!</p>
+            
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required 
+                       placeholder="seu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="Digite sua password">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+
+        <div class="link-section">
+            <p>Não tem conta? <a href="register.html">Registe-se aqui</a></p>
+        </div>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const messageDiv = document.getElementById('message');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('http://localhost:3000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Guardar dados do utilizador em localStorage
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = data.message;
+
+                    // Redirecionar para o mapa de aulas
+                    setTimeout(() => {
+                        window.location.href = 'aulas.html';
+                    }, 1000);
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = data.message;
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Erro ao conectar ao servidor. Verifique se o servidor está rodando.';
+            }
+        });
+    </script>
+</body>
+</html>

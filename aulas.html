@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de Aulas - Sistema Ginásio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <h2>🏋️ Mapa de Aulas</h2>
+        <div class="user-info">
+            <span id="userName"></span>
+            <span class="badge" id="userBadge"></span>
+            <button id="btnPerfil" onclick="irPerfil()" class="btn-small" style="display: none; width: auto; padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer; margin-right: 0.5rem;">👤 Perfil</button>
+            <button onclick="logout()" class="btn-small" style="width: auto; padding: 0.5rem 1rem; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer;">Sair</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Seção Admin -->
+        <div id="adminSection" style="display: none; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 2rem; margin-bottom: 2rem;">
+            <h2 style="color: #92400e;">➕ Criar Nova Aula</h2>
+            <form id="createAulaForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nomeAula">Nome da Aula</label>
+                        <input type="text" id="nomeAula" required placeholder="Ex: Yoga, Spinning...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diaSemana">Dia da Semana</label>
+                        <select id="diaSemana" required>
+                            <option value="">Selecione...</option>
+                            <option value="Segunda">Segunda-feira</option>
+                            <option value="Terça">Terça-feira</option>
+                            <option value="Quarta">Quarta-feira</option>
+                            <option value="Quinta">Quinta-feira</option>
+                            <option value="Sexta">Sexta-feira</option>
+                            <option value="Sábado">Sábado</option>
+                            <option value="Domingo">Domingo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="horario">Horário</label>
+                        <input type="time" id="horario" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="capacidade">Capacidade</label>
+                        <input type="number" id="capacidade" required placeholder="Ex: 20">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Criar Aula</button>
+            </form>
+
+            <hr style="margin: 2rem 0; border: none; border-top: 1px solid #fcd34d;">
+
+            <h2 style="color: #92400e;">👥 Gestão de Utilizadores</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                <button onclick="verUtilizadores()" style="padding: 0.75rem; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">📋 Ver Todos os Utilizadores</button>
+                <button onclick="verInscritosModal()" style="padding: 0.75rem; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">👥 Ver Inscritos por Aula</button>
+            </div>
+        </div>
+
+        <!-- Modal de Utilizadores -->
+        <div id="modalUtilizadores" class="modal-filtros">
+            <div class="modal-content" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h2>👥 Todos os Utilizadores</h2>
+                    <button class="btn-fechar" onclick="fecharModalUtilizadores()">✕</button>
+                </div>
+                <div class="modal-body" style="max-height: 600px; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f0f4ff; border-bottom: 2px solid #2563eb;">
+                                <th style="padding: 1rem; text-align: left;">Nome</th>
+                                <th style="padding: 1rem; text-align: left;">Email</th>
+                                <th style="padding: 1rem; text-align: left;">Telefone</th>
+                                <th style="padding: 1rem; text-align: left;">Tipo</th>
+                                <th style="padding: 1rem; text-align: left;">Documento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="utilizadoresTabela"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Inscritos -->
+        <div id="modalInscritos" class="modal-filtros">
+            <div class="modal-content" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h2>👥 Inscritos na Aula</h2>
+                    <button class="btn-fechar" onclick="fecharModalInscritos()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label for="selecionarAula">Seleciona uma Aula:</label>
+                        <select id="selecionarAula" required style="width: 100%;">
+                            <option value="">Escolhe uma aula...</option>
+                        </select>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f0f4ff; border-bottom: 2px solid #2563eb;">
+                                <th style="padding: 1rem; text-align: left;">Nome</th>
+                                <th style="padding: 1rem; text-align: left;">Email</th>
+                                <th style="padding: 1rem; text-align: left;">Telefone</th>
+                                <th style="padding: 1rem; text-align: left;">Género</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inscritosTabela"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros e Aulas -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <h1>📅 Aulas Disponíveis</h1>
+                <p class="subtitle">Escolhe as aulas que gostarias de frequentar</p>
+            </div>
+            <button class="btn-filtros" onclick="abrirFiltros()">
+                <span>🔍</span>
+                <span>Filtros</span>
+            </button>
+        </div>
+
+        <!-- Modal de Filtros -->
+        <div id="modalFiltros" class="modal-filtros">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Escolhe as tuas Preferências</h2>
+                    <button class="btn-fechar" onclick="fecharFiltros()">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="filter-section">
+                        <h3>📆 Qual é o Dia?</h3>
+                        <div class="filter-buttons-group">
+                            <button class="filter-btn-modal active" onclick="filtrarPorDia('todos')">
+                                <span class="icon">📋</span>
+                                <span>Todos</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorDia('segunda')">
+                                <span class="icon">☀️</span>
+                                <span>Segunda</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorDia('terca')">
+                                <span class="icon">🌤️</span>
+                                <span>Terça</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorDia('quarta')">
+                                <span class="icon">⛅</span>
+                                <span>Quarta</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorDia('quinta')">
+                                <span class="icon">🌥️</span>
+                                <span>Quinta</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorDia('sexta')">
+                                <span class="icon">☁️</span>
+                                <span>Sexta</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorDia('sabado')">
+                                <span class="icon">🌦️</span>
+                                <span>Sábado</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorDia('domingo')">
+                                <span class="icon">🌧️</span>
+                                <span>Domingo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="separator"></div>
+
+                    <div class="filter-section">
+                        <h3>⏰ Qual é a Hora?</h3>
+                        <div class="filter-buttons-group">
+                            <button class="filter-btn-modal active" onclick="filtrarPorPeriodo('todos')">
+                                <span class="icon">⏰</span>
+                                <span>Qualquer Hora</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorPeriodo('manha')">
+                                <span class="icon">🌅</span>
+                                <span>Manhã</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorPeriodo('tarde')">
+                                <span class="icon">☀️</span>
+                                <span>Tarde</span>
+                            </button>
+                            <button class="filter-btn-modal" onclick="filtrarPorPeriodo('noite')">
+                                <span class="icon">🌙</span>
+                                <span>Noite</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-aplicar" onclick="fecharFiltros()">Aplicar Filtros</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid de Aulas -->
+        <div id="aulasList" class="aulas-grid"></div>
+
+        <!-- Minhas Inscrições (apenas para clientes) -->
+        <div id="minhasInscricoes" style="display: none; margin-top: 3rem;">
+            <h2>💪 Minhas Inscrições</h2>
+            <p class="subtitle">Aulas em que estou inscrito</p>
+            <div id="minhasAulasList" class="aulas-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let filtroAtivoDia = 'todos';
+        let filtroAtivoPeriodo = 'todos';
+
+        // Verificar autenticação ao carregar
+        window.addEventListener('load', () => {
+            // Recuperar dados do utilizador do localStorage
+            const storedUser = localStorage.getItem('user');
+            
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+
+                document.getElementById('userName').textContent = currentUser.nome;
+                document.getElementById('userBadge').textContent = currentUser.tipo.toUpperCase();
+                document.getElementById('btnPerfil').style.display = 'block';
+                
+                if (currentUser.tipo === 'admin') {
+                    document.getElementById('adminSection').style.display = 'block';
+                    document.getElementById('userBadge').classList.add('badge-admin');
+                } else {
+                    document.getElementById('minhasInscricoes').style.display = 'block';
+                    document.getElementById('userBadge').classList.add('badge-client');
+                }
+
+                if (currentUser.tipo === 'cliente') {
+                    carregarMinhasInscricoes();
+                }
+            } else {
+                // Utilizador não autenticado - mostrar opção de login
+                document.getElementById('userName').textContent = 'Não autenticado';
+                document.getElementById('userName').style.cursor = 'pointer';
+                document.getElementById('userName').title = 'Clique para fazer login';
+                document.getElementById('userName').onclick = () => window.location.href = 'index.html';
+            }
+
+            carregarAulas();
+        });
+
+        // Ir para perfil
+        function irPerfil() {
+            window.location.href = 'perfil.html';
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Criar nova aula (Admin)
+        document.getElementById('createAulaForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nome = document.getElementById('nomeAula').value;
+            const dia_semana = document.getElementById('diaSemana').value;
+            const horario = document.getElementById('horario').value;
+            const capacidade = document.getElementById('capacidade').value;
+
+            try {
+                const response = await fetch('http://localhost:3000/api/aulas', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        nome,
+                        dia_semana,
+                        horario,
+                        capacidade,
+                        userId: currentUser.id,
+                        userTipo: currentUser.tipo
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Aula criada com sucesso!');
+                    document.getElementById('createAulaForm').reset();
+                    carregarAulas();
+                } else {
+                    alert('❌ Erro ao criar aula: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('❌ Erro ao conectar ao servidor');
+            }
+        });
+
+        // Carregar aulas
+        async function carregarAulas() {
+            try {
+                const response = await fetch('http://localhost:3000/api/aulas');
+                const aulas = await response.json();
+
+                let html = '';
+                aulas.forEach(aula => {
+                    const periodo = calcularPeriodo(aula.horario);
+                    const diaFormatado = aula.dia_semana.toLowerCase().replace('ç', 'c').replace('á', 'a');
+                    html += `
+                        <div class="aula-card" data-dia="${diaFormatado}" data-periodo="${periodo}">
+                            <div class="aula-header">
+                                <span class="aula-dia">${aula.dia_semana.toUpperCase()}</span>
+                                <span class="aula-periodo">${periodo.charAt(0).toUpperCase() + periodo.slice(1)}</span>
+                            </div>
+                            <div class="aula-content">
+                                <div class="aula-hora">${aula.horario}</div>
+                                <div>
+                                    <div class="aula-nome">${aula.nome}</div>
+                                    <div class="aula-local">👥 ${aula.inscritos}/${aula.capacidade}</div>
+                                </div>
+                            </div>
+                            ${currentUser && currentUser.tipo === 'admin' ? 
+                                `<button onclick="eliminarAula(${aula.id})" style="width: 100%; margin-top: 1rem; background: #dc3545; color: white; padding: 0.75rem; border: none; border-radius: 8px; cursor: pointer;">Eliminar</button>` :
+                                `<button onclick="inscrever(${aula.id})" style="width: 100%; margin-top: 1rem; background: #2563eb; color: white; padding: 0.75rem; border: none; border-radius: 8px; cursor: pointer;">Inscrever-me</button>`
+                            }
+                        </div>
+                    `;
+                });
+
+                document.getElementById('aulasList').innerHTML = html || '<p>Nenhuma aula disponível</p>';
+            } catch (error) {
+                console.error('Erro ao carregar aulas:', error);
+            }
+        }
+
+        // Inscrever em aula
+        async function inscrever(aulaId) {
+            // Verificar autenticação
+            if (!currentUser) {
+                alert('⚠️ Precisa estar autenticado para se inscrever em aulas.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                // Validar idade
+                const dataNascimento = new Date(currentUser.data_nascimento);
+                const hoje = new Date();
+                let idade = hoje.getFullYear() - dataNascimento.getFullYear();
+                const mes = hoje.getMonth() - dataNascimento.getMonth();
+                if (mes < 0 || (mes === 0 && hoje.getDate() < dataNascimento.getDate())) {
+                    idade--;
+                }
+
+                if (idade < 18) {
+                    alert('❌ Deve ter pelo menos 18 anos para se inscrever em aulas.');
+                    return;
+                }
+
+                const response = await fetch('http://localhost:3000/api/inscricoes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        id_aula: aulaId,
+                        id_utilizador: currentUser.id 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Inscrito com sucesso!');
+                    carregarAulas();
+                    carregarMinhasInscricoes();
+                } else {
+                    alert('❌ ' + (data.message || 'Erro ao inscrever'));
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('❌ Erro ao inscrever');
+            }
+        }
+
+        // Eliminar aula (Admin)
+        async function eliminarAula(aulaId) {
+            if (!confirm('Tem a certeza que quer eliminar esta aula?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/aulas/${aulaId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Aula eliminada com sucesso!');
+                    carregarAulas();
+                } else {
+                    alert('❌ Erro ao eliminar aula');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('❌ Erro ao conectar ao servidor');
+            }
+        }
+
+        // Carregar minhas inscrições
+        async function carregarMinhasInscricoes() {
+            try {
+                const response = await fetch(`http://localhost:3000/api/minhas-inscricoes/${currentUser.id}`);
+                const aulas = await response.json();
+
+                let html = '';
+                aulas.forEach(aula => {
+                    const periodo = calcularPeriodo(aula.horario);
+                    html += `
+                        <div class="aula-card" data-dia="${aula.dia_semana.toLowerCase()}" data-periodo="${periodo}">
+                            <div class="aula-header">
+                                <span class="aula-dia">${aula.dia_semana.toUpperCase()}</span>
+                                <span class="aula-periodo">${periodo.charAt(0).toUpperCase() + periodo.slice(1)}</span>
+                            </div>
+                            <div class="aula-content">
+                                <div class="aula-hora">${aula.horario}</div>
+                                <div>
+                                    <div class="aula-nome">${aula.nome}</div>
+                                    <div class="aula-local">✅ Inscrito</div>
+                                </div>
+                            </div>
+                            <button onclick="cancelarInscricao(${aula.id})" style="width: 100%; margin-top: 1rem; background: #dc3545; color: white; padding: 0.75rem; border: none; border-radius: 8px; cursor: pointer;">Cancelar Inscrição</button>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('minhasAulasList').innerHTML = html || '<p>Não tem inscrições</p>';
+            } catch (error) {
+                console.error('Erro ao carregar inscrições:', error);
+            }
+        }
+
+        // Cancelar inscrição
+        async function cancelarInscricao(aulaId) {
+            try {
+                const response = await fetch(`http://localhost:3000/api/inscricoes/${aulaId}/${currentUser.id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Inscrição cancelada!');
+                    carregarAulas();
+                    carregarMinhasInscricoes();
+                } else {
+                    alert('❌ Erro ao cancelar inscrição');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('❌ Erro ao conectar ao servidor');
+            }
+        }
+
+        // Funções de filtro
+        function abrirFiltros() {
+            document.getElementById('modalFiltros').classList.add('ativo');
+        }
+
+        function fecharFiltros() {
+            document.getElementById('modalFiltros').classList.remove('ativo');
+        }
+
+        // Ver todos os utilizadores
+        async function verUtilizadores() {
+            try {
+                const response = await fetch('http://localhost:3000/api/utilizadores');
+                const utilizadores = await response.json();
+
+                let html = '';
+                utilizadores.forEach(util => {
+                    let docLink = '';
+                    if (util.documento) {
+                        const docUrl = `http://localhost:3000/uploads/${util.documento}`;
+                        docLink = `<a href="${docUrl}" target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 600;">📥 Ver</a>`;
+                    } else {
+                        docLink = '<span style="color: #9ca3af;">-</span>';
+                    }
+                    
+                    html += `
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 1rem;">${util.nome}</td>
+                            <td style="padding: 1rem;">${util.email}</td>
+                            <td style="padding: 1rem;">${util.telefone}</td>
+                            <td style="padding: 1rem;"><span class="badge ${util.tipo === 'admin' ? 'badge-admin' : 'badge-client'}">${util.tipo.toUpperCase()}</span></td>
+                            <td style="padding: 1rem; text-align: center;">${docLink}</td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('utilizadoresTabela').innerHTML = html;
+                document.getElementById('modalUtilizadores').classList.add('ativo');
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('❌ Erro ao carregar utilizadores');
+            }
+        }
+
+        function fecharModalUtilizadores() {
+            document.getElementById('modalUtilizadores').classList.remove('ativo');
+        }
+
+        // Ver inscritos por aula
+        async function verInscritosModal() {
+            try {
+                const response = await fetch('http://localhost:3000/api/aulas');
+                const aulas = await response.json();
+
+                let html = '<option value="">Escolhe uma aula...</option>';
+                aulas.forEach(aula => {
+                    html += `<option value="${aula.id}">${aula.nome} - ${aula.dia_semana} às ${aula.horario}</option>`;
+                });
+
+                document.getElementById('selecionarAula').innerHTML = html;
+                document.getElementById('modalInscritos').classList.add('ativo');
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('❌ Erro ao carregar aulas');
+            }
+        }
+
+        function fecharModalInscritos() {
+            document.getElementById('modalInscritos').classList.remove('ativo');
+        }
+
+        // Ao selecionar uma aula, mostrar inscritos
+        function initSelectAula() {
+            const selectAula = document.getElementById('selecionarAula');
+            if (selectAula) {
+                selectAula.addEventListener('change', async (e) => {
+                    if (e.target.value === '') {
+                        document.getElementById('inscritosTabela').innerHTML = '';
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch(`http://localhost:3000/api/aulas/${e.target.value}/inscritos`);
+                        const inscritos = await response.json();
+
+                        let html = '';
+                        if (inscritos.length === 0) {
+                            html = '<tr><td colspan="4" style="padding: 1rem; text-align: center;">Nenhum inscrito</td></tr>';
+                        } else {
+                            inscritos.forEach(insc => {
+                                html += `
+                                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                                        <td style="padding: 1rem;">${insc.nome}</td>
+                                        <td style="padding: 1rem;">${insc.email}</td>
+                                        <td style="padding: 1rem;">${insc.telefone}</td>
+                                        <td style="padding: 1rem;">${insc.genero}</td>
+                                    </tr>
+                                `;
+                            });
+                        }
+
+                        document.getElementById('inscritosTabela').innerHTML = html;
+                    } catch (error) {
+                        console.error('Erro:', error);
+                        alert('❌ Erro ao carregar inscritos');
+                    }
+                });
+            }
+        }
+
+        // Chamar quando o modal for aberto
+        const modalInscritos = document.getElementById('modalInscritos');
+        if (modalInscritos) {
+            const observer = new MutationObserver(() => {
+                if (modalInscritos.classList.contains('ativo')) {
+                    setTimeout(initSelectAula, 100);
+                }
+            });
+            observer.observe(modalInscritos, { attributes: true });
+        }
+
+        function filtrarPorDia(dia) {
+            filtroAtivoDia = dia;
+            atualizarFiltros();
+            
+            // Atualizar botão ativo
+            document.querySelectorAll('.filter-section')[0].querySelectorAll('.filter-btn-modal').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.filter-btn-modal').classList.add('active');
+        }
+
+        function filtrarPorPeriodo(periodo) {
+            filtroAtivoPeriodo = periodo;
+            atualizarFiltros();
+            
+            // Atualizar botão ativo
+            document.querySelectorAll('.filter-section')[1].querySelectorAll('.filter-btn-modal').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.filter-btn-modal').classList.add('active');
+        }
+
+        function atualizarFiltros() {
+            const aulas = document.querySelectorAll('.aula-card');
+            
+            aulas.forEach(aula => {
+                const dia = aula.dataset.dia;
+                const periodo = aula.dataset.periodo;
+                
+                let mostrar = true;
+                
+                // Verificar filtro de dia
+                if (filtroAtivoDia !== 'todos' && dia !== filtroAtivoDia) {
+                    mostrar = false;
+                }
+                
+                // Verificar filtro de período
+                if (filtroAtivoPeriodo !== 'todos' && periodo !== filtroAtivoPeriodo) {
+                    mostrar = false;
+                }
+                
+                aula.style.display = mostrar ? 'flex' : 'none';
+            });
+        }
+
+        function calcularPeriodo(horario) {
+            const hora = parseInt(horario.split(':')[0]);
+            if (hora < 12) return 'manha';
+            if (hora < 18) return 'tarde';
+            return 'noite';
+        }
+
+        // Fechar modal ao clicar fora
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('modalFiltros');
+            if (event.target === modal) {
+                fecharFiltros();
+            }
+        });
+    </script>
+</body>
+</html>

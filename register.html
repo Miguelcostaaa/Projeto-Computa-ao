@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registo - Sistema Ginásio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Login</a>
+        <a href="register.html">Registo</a>
+        <a href="aulas.html">Aulas</a>
+    </nav>
+
+    <div class="container">
+        <h1>📝 Criar Conta</h1>
+        <p class="subtitle">Junte-se ao nosso ginásio!</p>
+            
+        <form id="registerForm" enctype="multipart/form-data">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nome">Nome Completo *</label>
+                    <input type="text" id="nome" name="nome" required 
+                           placeholder="João Silva">
+                </div>
+
+                <div class="form-group">
+                    <label for="data_nascimento">Data de Nascimento *</label>
+                    <input type="date" id="data_nascimento" name="data_nascimento" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="morada">Morada *</label>
+                <input type="text" id="morada" name="morada" required 
+                       placeholder="Rua Principal, 123">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required 
+                           placeholder="seu@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="telefone">Telefone *</label>
+                    <input type="tel" id="telefone" name="telefone" required 
+                           placeholder="912345678" minlength="9" maxlength="9" pattern="[0-9]{9}">
+                    <small>Número português com 9 dígitos (ex: 912345678)</small>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="genero">Género *</label>
+                    <select id="genero" name="genero" required>
+                        <option value="">Selecione...</option>
+                        <option value="M">Masculino</option>
+                        <option value="F">Feminino</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" required 
+                           placeholder="Mínimo 6 caracteres" minlength="6">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="fotografia">Fotografia (imagem) *</label>
+                <input type="file" id="fotografia" name="fotografia" required 
+                       accept="image/jpeg,image/jpg,image/png,image/gif">
+                <small>Formatos aceitos: JPG, PNG, GIF (máx. 5MB)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="documento">Documento de Identificação *</label>
+                <input type="file" id="documento" name="documento" required 
+                       accept=".pdf,.doc,.docx,image/jpeg,image/jpg,image/png">
+                <small>Formatos aceitos: PDF, DOC, DOCX ou imagem (máx. 5MB)</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Registar</button>
+        </form>
+
+        <div class="link-section">
+            <p>Já tem conta? <a href="index.html">Faça login aqui</a></p>
+        </div>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        const messageDiv = document.getElementById('message');
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Validar telefone
+            const telefone = document.getElementById('telefone').value;
+            if (!/^[0-9]{9}$/.test(telefone)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Telefone deve ter exatamente 9 dígitos.';
+                return;
+            }
+
+            // Validar idade (mínimo 18 anos)
+            const dataNascimento = new Date(document.getElementById('data_nascimento').value);
+            const hoje = new Date();
+            let idade = hoje.getFullYear() - dataNascimento.getFullYear();
+            const mes = hoje.getMonth() - dataNascimento.getMonth();
+            if (mes < 0 || (mes === 0 && hoje.getDate() < dataNascimento.getDate())) {
+                idade--;
+            }
+
+            if (idade < 18) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Deve ter pelo menos 18 anos para se registar.';
+                return;
+            }
+
+            // Criar FormData para enviar ficheiros
+            const formData = new FormData();
+            
+            formData.append('nome', document.getElementById('nome').value);
+            formData.append('data_nascimento', document.getElementById('data_nascimento').value);
+            formData.append('morada', document.getElementById('morada').value);
+            formData.append('email', document.getElementById('email').value);
+            formData.append('telefone', telefone);
+            formData.append('genero', document.getElementById('genero').value);
+            formData.append('password', document.getElementById('password').value);
+            
+            // Adicionar ficheiros
+            const fotografia = document.getElementById('fotografia').files[0];
+            const documento = document.getElementById('documento').files[0];
+            
+            if (!fotografia || !documento) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor, selecione a fotografia e o documento.';
+                return;
+            }
+
+            formData.append('fotografia', fotografia);
+            formData.append('documento', documento);
+
+            try {
+                const response = await fetch('http://localhost:3000/api/register', {
+                    method: 'POST',
+                    body: formData
+                    // NÃO adicionar Content-Type header - o browser define automaticamente
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = data.message;
+                    
+                    // Redirecionar para login após 2 segundos
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = data.message;
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Erro ao conectar ao servidor. Verifique se o servidor está rodando.';
+            }
+        });
+    </script>
+</body>
+</html>
